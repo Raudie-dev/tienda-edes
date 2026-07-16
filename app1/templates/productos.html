@@ -135,7 +135,7 @@
                         if (navigator.share) {
                             navigator.share({
                                 title: '{{ producto.nombre|escapejs }} | EDES',
-                                text: 'Mira este producto en EDES Venezuela: {{ producto.nombre|escapejs }}',
+                                text: 'Mira este producto en la Tienda EDES: {{ producto.nombre|escapejs }}',
                                 url: window.location.href,
                             }).catch((error) => console.log('Error compartiendo:', error));
                         } else {
