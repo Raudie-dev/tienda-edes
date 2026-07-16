@@ -135,7 +135,7 @@
                         if (navigator.share) {
                             navigator.share({
                                 title: '{{ producto.nombre|escapejs }} | EDES',
-                                text: 'Mira este producto en la Tienda EDES: {{ producto.nombre|escapejs }}',
+                                text: '¡La solución que tu empresa necesita! Mira los detalles en nuestra tienda y obtenlo ahora con EDES: {{ producto.nombre|escapejs }}',
                                 url: window.location.href,
                             }).catch((error) => console.log('Error compartiendo:', error));
                         } else {
