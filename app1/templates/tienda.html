@@ -3,6 +3,14 @@
 
 {% block title %}Productos y Servicios | EDES {% endblock %}
 
+{% block meta_og %}
+<meta property="og:title" content="Catálogo de Productos y Servicios | EDES">
+<meta property="og:description" content="Encuentra las mejores baterías, cargadores, repuestos y servicios técnicos para maquinaria industrial en EDES.">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/tienda.png' %}">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
 {% block content %}
 <style>
     /* 1. Forzamos que el header se vea oscuro (estado scrolled) */

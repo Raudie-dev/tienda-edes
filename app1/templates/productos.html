@@ -1,7 +1,19 @@
 {% extends 'base_index.html' %}
 {% load static %}
 
-{% block title %}{{ producto.nombre }} | EDES Venezuela{% endblock %}
+{% block title %}{{ producto.nombre }} | EDES{% endblock %}
+
+{% block meta_og %}
+<meta property="og:title" content="{{ producto.nombre }} | EDES">
+<meta property="og:description" content="{{ producto.descripcion|striptags|truncatewords:20|default:'Producto de EDES' }}">
+{% if imagenes %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ imagenes.0.url }}">
+{% else %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo-edes.png' %}">
+{% endif %}
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
 
 {% block content %}
 <style>
@@ -28,6 +40,16 @@
         body {
             padding-top: 90px;
         }
+    }
+
+    /* 4. Ocultar las flechas nativas del input number */
+    .hide-arrows::-webkit-outer-spin-button,
+    .hide-arrows::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .hide-arrows {
+        -moz-appearance: textfield; /* Firefox */
     }
 </style>
 <div class="container py-5">
@@ -107,7 +129,28 @@
                     </div>
                     
                     <h1 class="fw-bold mb-2 text-secondary" style="font-size: 1.6rem;">{{ producto.nombre }}</h1>
-                    
+
+                    <script>
+                    function compartirProducto() {
+                        if (navigator.share) {
+                            navigator.share({
+                                title: '{{ producto.nombre|escapejs }} | EDES',
+                                text: 'Mira este producto en EDES Venezuela: {{ producto.nombre|escapejs }}',
+                                url: window.location.href,
+                            }).catch((error) => console.log('Error compartiendo:', error));
+                        } else {
+                            // Fallback: Copiar al portapapeles
+                            var tempInput = document.createElement("input");
+                            tempInput.value = window.location.href;
+                            document.body.appendChild(tempInput);
+                            tempInput.select();
+                            document.execCommand("copy");
+                            document.body.removeChild(tempInput);
+                            alert("¡Enlace del producto copiado al portapapeles!");
+                        }
+                    }
+                    </script>
+
                     <div class="d-flex align-items-center mb-4">
                         {% if SHOW_PRICES_CLIENTES %}
                         <h2 class="text-primary mb-0 fw-bold me-3" style="font-size: 1.8rem;">${{ producto.precio }}</h2>
@@ -125,22 +168,29 @@
 
                     <!-- Botones de Acción -->
                     <div class="mt-auto pt-3 border-top">
-                        <form method="post" action="{% url 'cotizacion_add' %}" class="row g-2 align-items-end justify-content-around">
+                        <form method="post" action="{% url 'cotizacion_add' %}" class="d-flex flex-wrap align-items-end gap-3 mb-3">
                             {% csrf_token %}
                             <input type="hidden" name="product_id" value="{{ producto.id }}">
                             
-                            <div class="col-sm-5">
-                                <label class="form-label fw-bold small text-uppercase text-muted" style="font-size: 0.8rem;">Cantidad</label>
-                                <div class="input-group">
-                                    <button class="btn btn-outline-secondary" type="button" style="font-size: 0.75rem;" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
-                                    <input type="number" min="1" name="cantidad" value="1" class="form-control text-center border-secondary" style="font-size: 0.75rem;">
-                                    <button class="btn btn-outline-secondary" type="button" style="font-size: 0.75rem;" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+                            <div>
+                                <label class="form-label fw-bold small text-uppercase text-muted mb-1" style="font-size: 0.75rem;">Cantidad</label>
+                                <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden" style="border: 1px solid #dee2e6; background: #fff; width: 110px;">
+                                    <button class="btn text-secondary border-0 px-2 py-1" type="button" style="background: transparent; transition: background 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='transparent'" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">
+                                        <i class="fas fa-minus" style="font-size: 0.7rem;"></i>
+                                    </button>
+                                    <input type="number" min="1" name="cantidad" value="1" class="form-control text-center border-0 fw-bold px-0 hide-arrows" style="background: transparent; font-size: 0.9rem; color: #495057;">
+                                    <button class="btn text-secondary border-0 px-2 py-1" type="button" style="background: transparent; transition: background 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='transparent'" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">
+                                        <i class="fas fa-plus" style="font-size: 0.7rem;"></i>
+                                    </button>
                                 </div>
                             </div>
                             
-                            <div class="col-sm-5">
-                                <button type="submit" class="btn btn-primary w-100 rounded-pill shadow" style="font-size: 0.85rem; padding: 0.6rem;" {% if producto.agotado %}disabled{% endif %}>
-                                    <i class="fas fa-cart-plus me-2"></i> Agregar Producto
+                            <div class="d-flex align-items-center gap-2 flex-grow-1">
+                                <button type="submit" class="btn btn-primary rounded-pill shadow-sm fw-bold d-flex align-items-center justify-content-center px-4" style="font-size: 0.95rem; height: 44px; transition: all 0.3s ease; flex-grow: 1; max-width: 300px;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.1)'" {% if producto.agotado %}disabled{% endif %}>
+                                    <i class="fas fa-file-invoice me-2"></i> Cotizar
+                                </button>
+                                <button type="button" class="btn btn-outline-primary rounded-circle shadow-sm border-2" onclick="compartirProducto()" title="Compartir producto" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                                    <i class="fas fa-share-alt"></i>
                                 </button>
                             </div>
                         </form>

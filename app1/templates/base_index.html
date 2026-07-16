@@ -27,6 +27,15 @@
     <!-- Added Animate.css for scroll animations -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <!-- Open Graph Default Meta Tags -->
+    {% block meta_og %}
+    <meta property="og:title" content="EDES - El Poder De La Excelencia">
+    <meta property="og:description" content="Sistema de administración EDES - Gestión de productos y cotizaciones">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo-edes.png' %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% endblock %}
+    
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -45,11 +54,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <li class="nav-item"><a href="{% url 'index' %}" class="nav-link"><i class="fas fa-home me-1"></i> Inicio</a></li>
                 <li class="nav-item"><a href="{% url 'tienda' %}" class="nav-link"><i class="fas fa-store me-1"></i> Tienda</a></li>
                 <li class="nav-item ms-3">
-                    <a href="{% url 'cotizacion' %}" class="btn btn-primary position-relative rounded-pill px-4 text-white">
-                        <i class="fas fa-file-invoice me-1"></i> COTIZAR
+                    <a href="{% url 'cotizacion' %}" class="btn btn-primary position-relative rounded-pill px-4 py-2 text-white shadow fw-bold" style="transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-file-invoice me-2"></i> COTIZAR
                         {% if cart_count > 0 %}
-                        <span class="btn badge">
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white shadow-sm animate__animated animate__pulse animate__infinite" style="font-size: 0.8rem; padding: 0.4em 0.65em;">
                             {{ cart_count }}
+                            <span class="visually-hidden">productos en cotización</span>
                         </span>
                         {% endif %}
                     </a>
@@ -75,7 +85,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <ul class="nav flex-column gap-3 mb-auto">
             <li class="nav-item"><a href="{% url 'index' %}" class="nav-link fs-5 border-bottom text-dark"><i class="fas fa-home me-2 text-primary"></i>Inicio</a></li>
             <li class="nav-item"><a href="{% url 'tienda' %}" class="nav-link fs-5 border-bottom text-dark"><i class="fas fa-store me-2 text-primary"></i>Tienda</a></li>
-            <li class="nav-item mt-3"><a href="{% url 'cotizacion' %}" class="btn btn-primary w-100 text-white shadow-sm">Solicitar Cotización</a></li>
+            <li class="nav-item mt-3">
+                <a href="{% url 'cotizacion' %}" class="btn btn-primary w-100 text-white shadow fw-bold py-3 d-flex justify-content-center align-items-center rounded-pill">
+                    <i class="fas fa-file-invoice me-2"></i> Solicitar Cotización
+                    {% if cart_count > 0 %}
+                    <span class="badge rounded-pill bg-danger border border-2 border-white shadow-sm ms-2" style="font-size: 0.85rem;">
+                        {{ cart_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </li>
         </ul>
         <div class="mt-4 text-center text-muted small">
             <p class="mb-1">Síguenos en redes</p>
