@@ -75,3 +75,11 @@ venv.bak/
 # System files
 .DS_Store
 Thumbs.db
+# Variables de entorno
+.env
+.env.*
+
+# Archivos generados por cPanel / Passenger (excepto passenger_wsgi.py)
+.htaccess
+stderr.log
+tmp/
